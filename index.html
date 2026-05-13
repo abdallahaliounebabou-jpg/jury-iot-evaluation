@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jury — IoT & Valorisation des Produits Locaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #2A6B3C;
+  --green-mid: #3D8F54;
+  --green-light: #A8D5B5;
+  --green-pale: #E8F5EC;
+  --earth: #8B5E3C;
+  --earth-light: #F2E8DF;
+  --tech: #1E3A5F;
+  --tech-accent: #2E86AB;
+  --bg: #F4F1EC;
+  --bg2: #EDE9E2;
+  --white: #FDFCFA;
+  --dark: #1C1C1A;
+  --dark2: #2E2E2B;
+  --mid: #7A7670;
+  --border: rgba(42,107,60,0.15);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 16px rgba(28,28,26,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  min-height: 100vh;
+}
+.syne { font-family: 'Syne', sans-serif; }
+
+/* ====== SCREENS ====== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* ====== LOGIN ====== */
+#screen-login {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--dark);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-pattern {
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(42,107,60,0.06) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(42,107,60,0.06) 40px);
+  pointer-events: none;
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orb1 { width:500px;height:500px; background:radial-gradient(circle,rgba(42,107,60,0.12) 0%,transparent 70%); top:-150px;left:-100px; }
+.orb2 { width:400px;height:400px; background:radial-gradient(circle,rgba(46,134,171,0.1) 0%,transparent 70%); bottom:-100px;right:-50px; }
+
+.login-box {
+  background: var(--dark2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius);
+  padding: 2.5rem 2.25rem;
+  width: 100%; max-width: 440px;
+  position: relative; z-index: 1;
+}
+
+.login-top {
+  margin-bottom: 2rem;
+}
+
+.login-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(42,107,60,0.2);
+  border: 1px solid rgba(42,107,60,0.3);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px; font-weight: 500;
+  color: var(--green-light);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.dot-pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green-mid);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.login-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: var(--white);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.login-sub {
+  font-size: 13px; color: #6B6860;
+  line-height: 1.5;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+  margin: 1.5rem 0;
+}
+
+.form-label {
+  font-size: 11px; font-weight: 500;
+  color: #6B6860;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: block; margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 1rem;
+}
+.form-input:focus {
+  border-color: var(--green-mid);
+  background: rgba(42,107,60,0.08);
+}
+.form-input::placeholder { color: #4A4A48; }
+
+.code-wrap {
+  position: relative;
+}
+.code-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; cursor: pointer; color: #6B6860;
+  user-select: none;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  background: var(--green);
+  color: var(--white);
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-login:hover { background: var(--green-mid); }
+.btn-login:active { transform: scale(0.98); }
+
+.login-error {
+  font-size: 13px; color: #F08080;
+  text-align: center; margin-top: 0.75rem;
+  display: none;
+}
+
+.admin-link {
+  text-align: center; margin-top: 1.5rem;
+}
+.admin-link button {
+  background: none; border: none; cursor: pointer;
+  font-size: 12px; color: #4A4A48;
+  font-family: 'Instrument Sans', sans-serif;
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+.admin-link button:hover { color: var(--green-light); }
+
+/* ====== JURY VIEW ====== */
+#screen-jury { flex-direction: column; background: var(--bg); }
+
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid rgba(0,0,0,0.07);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 58px;
+  position: sticky; top: 0; z-index: 100;
+}
+
+.topbar-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.brand-icon {
+  width: 32px; height: 32px;
+  background: var(--green);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.brand-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--dark);
+}
+
+.brand-name span { color: var(--green); }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.jury-chip {
+  font-size: 13px; font-weight: 500;
+  background: var(--green-pale);
+  color: var(--green);
+  padding: 4px 12px; border-radius: 20px;
+}
+
+.btn-sm {
+  font-size: 12px; color: var(--mid);
+  background: none;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 6px; padding: 5px 12px;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+.btn-sm:hover { border-color: var(--dark); color: var(--dark); }
+
+/* PROGRESS */
+.progress-strip {
+  background: var(--white);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  padding: 0.6rem 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.prog-label { font-size: 12px; color: var(--mid); white-space: nowrap; }
+.prog-bar { flex: 1; height: 3px; background: rgba(0,0,0,0.08); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.5s ease; }
+.prog-count { font-size: 12px; font-weight: 600; color: var(--green); white-space: nowrap; }
+
+.jury-main {
+  flex: 1; padding: 1.5rem 2rem;
+  max-width: 860px; margin: 0 auto; width: 100%;
+}
+
+.page-intro {
+  margin-bottom: 1.5rem;
+}
+.page-intro h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 21px; font-weight: 700;
+  color: var(--dark);
+}
+.page-intro p { font-size: 13px; color: var(--mid); margin-top: 3px; }
+
+/* PROJECT CARD */
+.pcard {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.pcard:hover { box-shadow: var(--shadow); }
+.pcard.rated { border-left: 3px solid var(--green); }
+.pcard.open { box-shadow: var(--shadow); }
+
+.pcard-head {
+  padding: 1.1rem 1.4rem;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; gap: 1rem;
+  user-select: none;
+}
+
+.pcard-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+
+.pcard-num {
+  width: 36px; height: 36px; min-width: 36px;
+  border-radius: 8px;
+  background: var(--green-pale);
+  color: var(--green);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.pcard-info { min-width: 0; }
+.pcard-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pcard-porteur { font-size: 12px; color: var(--mid); margin-top: 2px; }
+
+.pcard-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.pill {
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px;
+  white-space: nowrap;
+}
+.pill-rated { background: var(--green-pale); color: var(--green); }
+.pill-pending { background: var(--bg2); color: var(--mid); }
+
+.chevron {
+  color: var(--mid); font-size: 18px;
+  transition: transform 0.3s;
+  line-height: 1;
+}
+.pcard.open .chevron { transform: rotate(180deg); }
+
+/* CARD BODY */
+.pcard-body {
+  display: none;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  padding: 1.25rem 1.4rem;
+}
+.pcard.open .pcard-body { display: block; }
+
+.pcard-tags {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.tag {
+  font-size: 11px; font-weight: 500;
+  padding: 3px 10px; border-radius: 20px;
+}
+.tag-green { background: var(--green-pale); color: var(--green); }
+.tag-tech { background: #E8F0F7; color: var(--tech); }
+.tag-earth { background: var(--earth-light); color: var(--earth); }
+
+.pcard-desc {
+  font-size: 14px; color: #4A4845; line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+
+.pcard-meta {
+  display: flex; gap: 2rem; flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.meta-k { font-size: 11px; color: var(--mid); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.meta-v { font-size: 13px; font-weight: 500; color: var(--dark); }
+
+/* RATING */
+.rating-box {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem 1.25rem;
+}
+
+.rating-head {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700;
+  color: var(--dark);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 0.85rem;
+}
+
+.score-btns {
+  display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;
+}
+
+.score-btn {
+  width: 38px; height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(0,0,0,0.1);
+  background: var(--white);
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--mid);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.13s;
+}
+.score-btn:hover { border-color: var(--green-mid); color: var(--green-mid); }
+.score-btn.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--white);
+}
+
+.score-legend {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--mid);
+  margin-bottom: 1rem;
+}
+
+.rating-comment {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: var(--radius-sm);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; color: var(--dark);
+  outline: none; resize: vertical; min-height: 56px;
+  margin-bottom: 0.85rem;
+  transition: border-color 0.2s;
+}
+.rating-comment:focus { border-color: var(--green-mid); }
+.rating-comment::placeholder { color: #B0ADA8; }
+
+.save-row { display: flex; align-items: center; gap: 10px; }
+
+.btn-save {
+  padding: 9px 22px;
+  background: var(--dark);
+  color: var(--white);
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: var(--green); }
+
+.save-ok {
+  font-size: 13px; color: var(--green);
+  display: none;
+  animation: fadein 0.3s ease;
+}
+@keyframes fadein { from{opacity:0;transform:translateY(4px);} to{opacity:1;transform:none;} }
+
+/* ====== ADMIN VIEW ====== */
+#screen-admin { flex-direction: column; background: var(--bg); }
+
+.admin-topbar {
+  background: var(--dark2);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 0 2rem;
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+
+.admin-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.admin-brand-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--white);
+}
+
+.admin-pill {
+  font-size: 10px; font-weight: 700;
+  background: var(--green);
+  color: var(--white);
+  padding: 3px 9px; border-radius: 20px;
+  letter-spacing: 0.06em;
+}
+
+.admin-nav-btns { display: flex; gap: 8px; }
+
+.btn-outline-green {
+  font-size: 12px; color: var(--green-light);
+  background: rgba(42,107,60,0.15);
+  border: 1px solid rgba(42,107,60,0.3);
+  border-radius: 6px; padding: 5px 12px;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+.btn-outline-green:hover { background: rgba(42,107,60,0.3); }
+
+.btn-outline-white {
+  font-size: 12px; color: #7A7670;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px; padding: 5px 12px;
+  cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all 0.15s;
+}
+.btn-outline-white:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+
+.admin-content {
+  padding: 2rem;
+  max-width: 1000px; margin: 0 auto; width: 100%;
+}
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 19px; font-weight: 800;
+  color: var(--dark);
+}
+.section-sub { font-size: 13px; color: var(--mid); margin-top: 2px; }
+
+/* STATS */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin-bottom: 1.5rem;
+}
+
+.stat-tile {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+}
+.stat-tile .sk { font-size: 11px; font-weight: 500; color: var(--mid); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.stat-tile .sv {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  color: var(--dark); line-height: 1;
+}
+.stat-tile .ss { font-size: 12px; color: var(--mid); margin-top: 4px; }
+
+/* RANKING TABLE */
+.rank-card {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 1.5rem;
+}
+
+.rank-card-head {
+  padding: 1rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  flex-wrap: wrap; gap: 0.75rem;
+}
+
+.rank-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+
+.threshold-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--mid);
+}
+.threshold-row input {
+  width: 56px; padding: 4px 8px;
+  border: 1px solid rgba(0,0,0,0.15);
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif; font-size: 14px;
+  text-align: center; outline: none;
+  transition: border-color 0.2s;
+}
+.threshold-row input:focus { border-color: var(--green); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: 11px; font-weight: 600; color: var(--mid);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 10px 1.25rem;
+  background: var(--bg); border-bottom: 1px solid rgba(0,0,0,0.06);
+  text-align: left;
+}
+tbody tr { border-bottom: 1px solid rgba(0,0,0,0.04); transition: background 0.13s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+tbody td { padding: 11px 1.25rem; font-size: 14px; }
+
+.rank-badge {
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800;
+}
+.r1 { color: #C9A028; }
+.r2 { color: #8A8A8A; }
+.r3 { color: #8B5C2A; }
+.rn { color: #B0ADA8; }
+
+.score-val { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+
+.mini-bar { width: 70px; height: 3px; background: rgba(0,0,0,0.08); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.mini-fill { height: 100%; background: var(--green); border-radius: 2px; }
+
+.status-chip {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  white-space: nowrap;
+}
+.chip-yes { background: var(--green-pale); color: var(--green); }
+.chip-no { background: var(--bg2); color: var(--mid); }
+.chip-wait { background: #FFF3CD; color: #856404; }
+
+.jury-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.jp { font-size: 11px; background: var(--bg2); color: var(--dark); padding: 2px 8px; border-radius: 10px; }
+
+/* MANAGE */
+.manage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+@media(max-width:680px) { .manage-grid { grid-template-columns: 1fr; } }
+
+.manage-box {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.manage-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 1rem; }
+
+.manage-list { list-style: none; margin-bottom: 0.75rem; }
+.manage-list li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.04);
+  font-size: 13px;
+}
+.manage-list li:last-child { border-bottom: none; }
+
+.btn-del {
+  font-size: 11px; color: #C0392B;
+  background: none; border: none; cursor: pointer;
+  font-family: 'Instrument Sans', sans-serif;
+  padding: 2px 6px; border-radius: 4px;
+  transition: background 0.15s;
+}
+.btn-del:hover { background: #FFE8E8; }
+
+.add-form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 0.5rem; }
+.add-form input {
+  flex: 1; min-width: 100px;
+  padding: 7px 10px;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: var(--radius-sm);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px; outline: none;
+  transition: border-color 0.2s;
+}
+.add-form input:focus { border-color: var(--green); }
+
+.btn-add {
+  padding: 7px 14px;
+  background: var(--green);
+  color: var(--white);
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-add:hover { background: var(--green-mid); }
+
+/* PASS CHANGE */
+.pass-box {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.pass-box .manage-title { margin-bottom: 0.75rem; }
+.pass-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pass-row input { flex: 1; min-width: 160px; }
+
+/* EXPORT */
+.export-btn {
+  padding: 9px 18px;
+  background: var(--dark);
+  color: var(--white);
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.03em;
+  transition: background 0.2s;
+}
+.export-btn:hover { background: var(--green); }
+
+.jury-progress-list { list-style: none; }
+.jury-progress-list li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.04);
+  font-size: 13px;
+}
+.jury-progress-list li:last-child { border-bottom: none; }
+.jp-done { color: var(--green); font-weight: 500; }
+.jp-pend { color: var(--mid); }
+
+@media(max-width:600px) {
+  .jury-main, .admin-content { padding: 1rem; }
+  .topbar, .admin-topbar { padding: 0 1rem; }
+  .progress-strip { padding: 0.6rem 1rem; }
+  .score-btns { gap: 4px; }
+  .score-btn { width: 32px; height: 32px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ======== LOGIN ======== -->
+<div id="screen-login" class="screen active">
+  <div class="bg-pattern"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <div class="login-box">
+    <div class="login-top">
+      <div class="login-tag">
+        <div class="dot-pulse"></div>
+        Appel à Projets — Présélection
+      </div>
+      <h1 class="login-title syne">IoT & Valorisation<br>des Produits Locaux</h1>
+      <p class="login-sub">Espace réservé aux membres du jury. Saisissez votre nom et le code d'accès fourni.</p>
+    </div>
+    <div class="divider"></div>
+
+    <label class="form-label">Votre nom complet</label>
+    <input class="form-input" type="text" id="input-name" placeholder="Ex : Mariama Diallo" autocomplete="off" />
+
+    <label class="form-label">Code d'accès jury</label>
+    <div class="code-wrap">
+      <input class="form-input" type="password" id="input-code" placeholder="Code fourni par l'organisateur" style="margin-bottom:0;padding-right:40px;" />
+      <span class="code-icon" onclick="togglePwd()">👁</span>
+    </div>
+
+    <button class="btn-login" style="margin-top:1.25rem;" onclick="loginJury()">Accéder à l'évaluation →</button>
+    <p class="login-error" id="login-error">Code d'accès incorrect. Veuillez réessayer.</p>
+
+    <div class="admin-link">
+      <button onclick="adminLogin()">Espace administrateur</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== JURY VIEW ======== -->
+<div id="screen-jury" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">🌿</div>
+      <span class="brand-name syne">IoT <span>Produits Locaux</span></span>
+    </div>
+    <div class="topbar-right">
+      <span class="jury-chip" id="jury-chip">Jury</span>
+      <button class="btn-sm" onclick="logout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="progress-strip">
+    <span class="prog-label">Progression</span>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="prog-count" id="prog-count">0 / 0</span>
+  </div>
+
+  <div class="jury-main">
+    <div class="page-intro">
+      <h2 class="syne">Projets à évaluer</h2>
+      <p>Ouvrez chaque projet, lisez sa description et attribuez une note de 1 à 10.</p>
+    </div>
+    <div id="proj-list"></div>
+  </div>
+</div>
+
+<!-- ======== ADMIN VIEW ======== -->
+<div id="screen-admin" class="screen">
+  <div class="admin-topbar">
+    <div class="admin-brand">
+      <div class="brand-icon" style="background:var(--green-mid);">🌿</div>
+      <span class="admin-brand-name syne">IoT Produits Locaux</span>
+      <span class="admin-pill">ADMIN</span>
+    </div>
+    <div class="admin-nav-btns">
+      <button class="btn-outline-green" onclick="switchToJury()">Vue Jury</button>
+      <button class="btn-outline-white" onclick="logout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+
+    <div class="section-head">
+      <div>
+        <div class="section-title syne">Résultats & Classement</div>
+        <div class="section-sub">Moyennes calculées automatiquement à partir des notes du jury.</div>
+      </div>
+      <button class="export-btn" onclick="exportCSV()">⬇ Exporter CSV</button>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <!-- RANKING -->
+    <div class="rank-card">
+      <div class="rank-card-head">
+        <span class="rank-title syne">Classement des projets</span>
+        <div class="threshold-row">
+          Présélection ≥
+          <input type="number" id="threshold" value="7" min="0" max="10" step="0.5" oninput="renderRanking()" />
+          / 10
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px">Rang</th>
+            <th>Projet</th>
+            <th>Porteur</th>
+            <th>Notes</th>
+            <th>Moyenne</th>
+            <th>Détail jury</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="rank-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- JURY PROGRESS -->
+    <div class="manage-grid" style="grid-template-columns:1fr;">
+      <div class="manage-box">
+        <div class="manage-title syne">Avancement des jurys</div>
+        <ul class="jury-progress-list" id="jury-progress"></ul>
+      </div>
+    </div>
+
+    <!-- MANAGE -->
+    <div class="manage-grid">
+      <!-- Projets -->
+      <div class="manage-box">
+        <div class="manage-title syne">Projets</div>
+        <ul class="manage-list" id="admin-proj-list"></ul>
+        <div class="add-form">
+          <input type="text" id="np-name" placeholder="Nom du projet" />
+          <input type="text" id="np-porteur" placeholder="Porteur" />
+          <button class="btn-add" onclick="addProject()">+</button>
+        </div>
+        <div class="add-form" style="margin-top:6px;">
+          <input type="text" id="np-desc" placeholder="Description courte" style="flex:3;" />
+          <input type="text" id="np-tags" placeholder="Tag (ex: Agriculture)" />
+        </div>
+        <div class="add-form" style="margin-top:6px;">
+          <input type="text" id="np-budget" placeholder="Budget" />
+          <input type="text" id="np-region" placeholder="Région" />
+        </div>
+      </div>
+
+      <!-- Jurys connus -->
+      <div class="manage-box">
+        <div class="manage-title syne">Jurys enregistrés</div>
+        <p style="font-size:12px;color:var(--mid);margin-bottom:0.75rem;">Maximum 5 jurys. Les noms s'enregistrent automatiquement à la première connexion. Le code d'accès est commun à tous.</p>
+        <ul class="manage-list" id="admin-jury-list"></ul>
+        <div class="add-form">
+          <input type="text" id="nj-name" placeholder="Nom du jury (optionnel)" />
+          <button class="btn-add" onclick="addJuryName()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODE ACCESS + ADMIN PASS -->
+    <div class="pass-box">
+      <div class="manage-title syne">Modifier les mots de passe</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:12px;color:var(--mid);margin-bottom:6px;">Code d'accès jury actuel : <strong id="current-code-display"></strong></div>
+          <div class="pass-row">
+            <input class="form-input" type="text" id="new-jury-code" placeholder="Nouveau code jury" style="background:var(--bg);color:var(--dark);border-color:rgba(0,0,0,0.12);" />
+            <button class="btn-add" onclick="changeJuryCode()">Modifier</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:12px;color:var(--mid);margin-bottom:6px;">Mot de passe administrateur</div>
+          <div class="pass-row">
+            <input class="form-input" type="password" id="new-admin-pass" placeholder="Nouveau mot de passe admin" style="background:var(--bg);color:var(--dark);border-color:rgba(0,0,0,0.12);" />
+            <button class="btn-add" onclick="changeAdminPass()">Modifier</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ============ STORAGE ============ */
+const K = { cfg:'iot_cfg', projects:'iot_projects', votes:'iot_votes', juryNames:'iot_jury_names' };
+
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+function defaultCfg(){ return { juryCode:'jury2026', adminPass:'admin2026' }; }
+
+function defaultProjects(){
+  return [
+    { id:'p1', name:'SéchIOT', porteur:'Alpha Diallo', tag:'Agriculture & IoT', budget:'9 500 000 FCFA', region:'Thiès', description:'Système de séchage solaire intelligent pour le poisson et les céréales, piloté par des capteurs IoT mesurant humidité et température. Optimise le temps de séchage et réduit les pertes post-récolte de 40%.' },
+    { id:'p2', name:'MangoTrack', porteur:'Aminata Sow', tag:'Filière Mangue', budget:'7 200 000 FCFA', region:'Casamance', description:'Plateforme de traçabilité IoT pour la filière mangue : capteurs embarqués dans les caisses de transport, suivi en temps réel de la chaîne du froid et géolocalisation pour les exportateurs.' },
+    { id:'p3', name:'SmartBissap', porteur:'Ousmane Ndiaye', tag:'Horticulture', budget:'5 800 000 FCFA', region:'Saint-Louis', description:'Irrigation connectée et monitoring nutritionnel des cultures de bissap (hibiscus) via sondes IoT dans le sol. Application mobile pour les producteurs avec alertes et recommandations d\'arrosage.' },
+    { id:'p4', name:'FishSense', porteur:'Rokhaya Mbaye', tag:'Pêche Artisanale', budget:'11 000 000 FCFA', region:'Dakar', description:'Balises IoT solaires attachées aux pirogues pour suivi des zones de pêche, alerte météo et optimisation des itinéraires. Interfacé avec une marketplace numérique pour connecter pêcheurs et acheteurs.' },
+    { id:'p5', name:'StockVert', porteur:'Ibrahima Camara', tag:'Post-récolte', budget:'6 400 000 FCFA', region:'Ziguinchor', description:'Entrepôt connecté à faible coût pour petits producteurs maraîchers : capteurs de CO₂, humidité et température reliés à un système de ventilation automatique, avec alertes SMS en cas de dépassement de seuils.' },
+  ];
+}
+
+const MAX_JURY = 5;
+
+function init(){
+  const cfg = load(K.cfg) || {};
+  if(!cfg.juryCode) cfg.juryCode = 'jury2026';
+  if(!cfg.adminPass) cfg.adminPass = 'admin2026';
+  save(K.cfg, cfg);
+  if(!load(K.projects)) save(K.projects, defaultProjects());
+  if(!load(K.votes)) save(K.votes, {});
+  if(!load(K.juryNames)) save(K.juryNames, []);
+}
+init();
+
+/* ============ SESSION ============ */
+let session = null; // { type:'jury'|'admin', name? }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============ LOGIN ============ */
+function togglePwd(){
+  const inp = document.getElementById('input-code');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function loginJury(){
+  const name = document.getElementById('input-name').value.trim();
+  const code = document.getElementById('input-code').value.trim();
+  const cfg = load(K.cfg) || defaultCfg();
+  const err = document.getElementById('login-error');
+
+  if(!name){ alert('Veuillez saisir votre nom.'); return; }
+  if(code !== cfg.juryCode){ err.style.display='block'; return; }
+  err.style.display='none';
+
+  // Auto-register jury name (max 5)
+  let names = load(K.juryNames) || [];
+  if(!names.includes(name)){
+    if(names.length >= MAX_JURY){ alert('Le nombre maximum de jurys ('+MAX_JURY+') est atteint. Contactez l\'administrateur.'); return; }
+    names.push(name); save(K.juryNames, names);
+  }
+
+  session = { type:'jury', name };
+  document.getElementById('jury-chip').textContent = name;
+  showScreen('screen-jury');
+  renderJuryView();
+}
+
+function adminLogin(){
+  const pass = prompt('Mot de passe administrateur :');
+  if(pass === null) return;
+  const cfg = load(K.cfg) || defaultCfg();
+  if(pass === cfg.adminPass){
+    session = { type:'admin' };
+    showScreen('screen-admin');
+    renderAdmin();
+  } else {
+    alert('Mot de passe incorrect.');
+  }
+}
+
+function logout(){
+  session = null;
+  document.getElementById('input-code').value='';
+  document.getElementById('input-name').value='';
+  showScreen('screen-login');
+}
+
+function switchToJury(){
+  if(!session) return;
+  showScreen('screen-jury');
+  renderJuryView();
+}
+
+document.getElementById('input-code').addEventListener('keydown', e => { if(e.key==='Enter') loginJury(); });
+
+/* ============ JURY VIEW ============ */
+let tempScores = {};
+
+function renderJuryView(){
+  const projects = load(K.projects) || [];
+  const votes = load(K.votes) || {};
+  const jname = session.name;
+  const myVotes = votes[jname] || {};
+
+  let rated = 0;
+  const list = document.getElementById('proj-list');
+  list.innerHTML = '';
+
+  projects.forEach((p, idx) => {
+    const mv = myVotes[p.id];
+    if(mv) rated++;
+
+    const card = document.createElement('div');
+    card.className = 'pcard' + (mv ? ' rated' : '');
+    card.id = 'c-' + p.id;
+
+    const tagHtml = p.tag ? `<span class="tag tag-green">${p.tag}</span>` : '';
+    const regionHtml = p.region ? `<span class="tag tag-earth">📍 ${p.region}</span>` : '';
+
+    card.innerHTML = `
+      <div class="pcard-head" onclick="toggleCard('${p.id}')">
+        <div class="pcard-left">
+          <div class="pcard-num">${String(idx+1).padStart(2,'0')}</div>
+          <div class="pcard-info">
+            <div class="pcard-name">${p.name}</div>
+            <div class="pcard-porteur">${p.porteur}${p.region ? ' · ' + p.region : ''}</div>
+          </div>
+        </div>
+        <div class="pcard-right">
+          ${mv ? `<span class="pill pill-rated">✓ ${mv.score}/10</span>` : `<span class="pill pill-pending">À noter</span>`}
+          <span class="chevron">⌄</span>
+        </div>
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-tags">${tagHtml}${regionHtml}</div>
+        <p class="pcard-desc">${p.description}</p>
+        <div class="pcard-meta">
+          ${p.budget ? `<div><div class="meta-k">Budget</div><div class="meta-v">${p.budget}</div></div>` : ''}
+          ${p.tag ? `<div><div class="meta-k">Domaine</div><div class="meta-v">${p.tag}</div></div>` : ''}
+          ${p.region ? `<div><div class="meta-k">Région</div><div class="meta-v">${p.region}</div></div>` : ''}
+        </div>
+        <div class="rating-box">
+          <div class="rating-head">Votre évaluation</div>
+          <div class="score-btns" id="sb-${p.id}">
+            ${[1,2,3,4,5,6,7,8,9,10].map(n =>
+              `<button class="score-btn${mv && mv.score >= n ? ' active' : ''}" onclick="setScore('${p.id}',${n})">${n}</button>`
+            ).join('')}
+          </div>
+          <div class="score-legend">
+            <span>1 = Très insuffisant</span>
+            <span>10 = Excellent</span>
+          </div>
+          <textarea class="rating-comment" id="rc-${p.id}" placeholder="Commentaire ou observations (facultatif)...">${mv ? mv.comment||'' : ''}</textarea>
+          <div class="save-row">
+            <button class="btn-save syne" onclick="saveVote('${p.id}')">Enregistrer la note</button>
+            <span class="save-ok" id="ok-${p.id}">✓ Note enregistrée</span>
+          </div>
+        </div>
+      </div>`;
+    list.appendChild(card);
+    if(mv) tempScores[p.id] = mv.score;
+  });
+
+  document.getElementById('prog-fill').style.width = projects.length ? (rated/projects.length*100)+'%' : '0%';
+  document.getElementById('prog-count').textContent = `${rated} / ${projects.length} notés`;
+}
+
+function toggleCard(pid){
+  document.getElementById('c-'+pid).classList.toggle('open');
+}
+
+function setScore(pid, val){
+  tempScores[pid] = val;
+  const btns = document.querySelectorAll(`#sb-${pid} .score-btn`);
+  btns.forEach((b,i) => b.classList.toggle('active', i < val));
+}
+
+function saveVote(pid){
+  const score = tempScores[pid];
+  if(!score){ alert('Veuillez sélectionner une note (1 à 10).'); return; }
+  const comment = document.getElementById('rc-'+pid).value.trim();
+  const votes = load(K.votes) || {};
+  if(!votes[session.name]) votes[session.name] = {};
+  votes[session.name][pid] = { score, comment, ts: new Date().toISOString() };
+  save(K.votes, votes);
+
+  const ok = document.getElementById('ok-'+pid);
+  ok.style.display='inline';
+  setTimeout(()=>{ ok.style.display='none'; },2500);
+  renderJuryView();
+  setTimeout(()=>{ document.getElementById('c-'+pid).classList.add('open'); },30);
+}
+
+/* ============ ADMIN ============ */
+function getAverages(){
+  const projects = load(K.projects) || [];
+  const votes = load(K.votes) || {};
+  const juryNames = load(K.juryNames) || [];
+
+  return projects.map(p => {
+    const pVotes = juryNames
+      .map(n => votes[n] && votes[n][p.id] ? { name:n, ...votes[n][p.id] } : null)
+      .filter(Boolean);
+    const avg = pVotes.length ? pVotes.reduce((s,v)=>s+v.score,0)/pVotes.length : null;
+    return { ...p, avg, count: pVotes.length, details: pVotes };
+  }).sort((a,b)=>{
+    if(a.avg===null&&b.avg===null) return 0;
+    if(a.avg===null) return 1; if(b.avg===null) return -1;
+    return b.avg - a.avg;
+  });
+}
+
+function renderAdmin(){
+  renderStats();
+  renderRanking();
+  renderJuryProgress();
+  renderAdminProjects();
+  renderAdminJuries();
+  const cfg = load(K.cfg)||defaultCfg();
+  document.getElementById('current-code-display').textContent = cfg.juryCode;
+}
+
+function renderStats(){
+  const projects = load(K.projects)||[];
+  const juryNames = load(K.juryNames)||[];
+  const avgs = getAverages();
+  const scored = avgs.filter(p=>p.avg!==null);
+  const globalAvg = scored.length ? scored.reduce((s,p)=>s+p.avg,0)/scored.length : 0;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-tile"><div class="sk">Projets</div><div class="sv syne">${projects.length}</div><div class="ss">${scored.length} évalués</div></div>
+    <div class="stat-tile"><div class="sk">Jurys actifs</div><div class="sv syne">${juryNames.length}</div><div class="ss">ayant accédé</div></div>
+    <div class="stat-tile"><div class="sk">Moyenne globale</div><div class="sv syne">${scored.length ? globalAvg.toFixed(2) : '—'}</div><div class="ss">/ 10</div></div>
+    <div class="stat-tile"><div class="sk">1er projet</div><div class="sv syne" style="font-size:16px;">${scored.length ? scored[0].name : '—'}</div><div class="ss">${scored.length ? scored[0].avg.toFixed(2)+'/10' : ''}</div></div>`;
+}
+
+function renderRanking(){
+  const avgs = getAverages();
+  const thr = parseFloat(document.getElementById('threshold').value)||7;
+  const tbody = document.getElementById('rank-tbody');
+  tbody.innerHTML='';
+  avgs.forEach((p,i)=>{
+    const rank=i+1;
+    const rc = rank===1?'r1':rank===2?'r2':rank===3?'r3':'rn';
+    const avg = p.avg!==null ? p.avg.toFixed(2) : '—';
+    const bar = p.avg!==null ? (p.avg/10*100)+'%' : '0%';
+    const selected = p.avg!==null && p.avg>=thr;
+    const noVote = p.avg===null;
+    const chipCls = noVote?'chip-wait':selected?'chip-yes':'chip-no';
+    const chipTxt = noVote?'En attente':selected?'✓ Présélectionné':'Non retenu';
+    const pills = p.details.map(d=>`<span class="jp">${d.name.split(' ')[0]} : ${d.score}</span>`).join('');
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td><span class="rank-badge syne ${rc}">#${rank}</span></td>
+      <td><strong>${p.name}</strong></td>
+      <td style="color:var(--mid);font-size:13px;">${p.porteur}</td>
+      <td style="color:var(--mid);font-size:13px;">${p.count}</td>
+      <td>
+        <span class="score-val syne">${avg}</span>
+        <div class="mini-bar"><div class="mini-fill" style="width:${bar}"></div></div>
+      </td>
+      <td><div class="jury-pills">${pills||'<span style="font-size:11px;color:var(--mid);">Aucune note</span>'}</div></td>
+      <td><span class="status-chip ${chipCls}">${chipTxt}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderJuryProgress(){
+  const juryNames = load(K.juryNames)||[];
+  const projects = load(K.projects)||[];
+  const votes = load(K.votes)||[];
+  const ul = document.getElementById('jury-progress');
+  ul.innerHTML='';
+  if(!juryNames.length){
+    ul.innerHTML='<li style="color:var(--mid);font-size:13px;">Aucun jury connecté pour l\'instant.</li>';
+    return;
+  }
+  juryNames.forEach(n=>{
+    const rated=Object.keys(votes[n]||{}).length;
+    const done=rated===projects.length&&projects.length>0;
+    const li=document.createElement('li');
+    li.innerHTML=`<span>${n}</span><span class="${done?'jp-done':'jp-pend'}">${rated}/${projects.length} notes${done?' ✓':''}</span>`;
+    ul.appendChild(li);
+  });
+}
+
+function renderAdminProjects(){
+  const projects = load(K.projects)||[];
+  const ul = document.getElementById('admin-proj-list');
+  ul.innerHTML='';
+  projects.forEach(p=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span>${p.name} <span style="color:var(--mid);font-size:11px;">(${p.porteur})</span></span>
+      <button class="btn-del" onclick="deleteProject('${p.id}')">Supprimer</button>`;
+    ul.appendChild(li);
+  });
+}
+
+function renderAdminJuries(){
+  const names = load(K.juryNames)||[];
+  const ul = document.getElementById('admin-jury-list');
+  ul.innerHTML='';
+  if(!names.length){ ul.innerHTML='<li style="color:var(--mid);font-size:12px;">Aucun jury enregistré.</li>'; return; }
+  names.forEach(n=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span>${n}</span><button class="btn-del" onclick="deleteJuryName('${n.replace(/'/g,"\\'")}')">Retirer</button>`;
+    ul.appendChild(li);
+  });
+}
+
+function addProject(){
+  const name=document.getElementById('np-name').value.trim();
+  const porteur=document.getElementById('np-porteur').value.trim();
+  const desc=document.getElementById('np-desc').value.trim();
+  const tag=document.getElementById('np-tags').value.trim();
+  const budget=document.getElementById('np-budget').value.trim();
+  const region=document.getElementById('np-region').value.trim();
+  if(!name||!porteur){ alert('Nom et porteur requis.'); return; }
+  const projects=load(K.projects)||[];
+  projects.push({ id:'p'+Date.now(), name, porteur, tag:tag||'Projet IoT', budget:budget||'—', region:region||'—', description:desc||'Description à compléter.' });
+  save(K.projects, projects);
+  ['np-name','np-porteur','np-desc','np-tags','np-budget','np-region'].forEach(id=>document.getElementById(id).value='');
+  renderAdmin();
+}
+
+function deleteProject(id){
+  if(!confirm('Supprimer ce projet ? Les notes associées seront aussi effacées.')) return;
+  let projects=load(K.projects)||[];
+  projects=projects.filter(p=>p.id!==id);
+  save(K.projects, projects);
+  const votes=load(K.votes)||{};
+  Object.keys(votes).forEach(n=>{ if(votes[n]) delete votes[n][id]; });
+  save(K.votes, votes);
+  renderAdmin();
+}
+
+function addJuryName(){
+  const name=document.getElementById('nj-name').value.trim();
+  if(!name) return;
+  const names=load(K.juryNames)||[];
+  if(names.length>=MAX_JURY){ alert('Maximum '+MAX_JURY+' jurys autorisés.'); return; }
+  if(!names.includes(name)){ names.push(name); save(K.juryNames, names); }
+  document.getElementById('nj-name').value='';
+  renderAdmin();
+}
+
+function deleteJuryName(name){
+  if(!confirm(`Retirer ${name} ? Ses votes seront conservés.`)) return;
+  let names=load(K.juryNames)||[];
+  names=names.filter(n=>n!==name);
+  save(K.juryNames, names);
+  renderAdmin();
+}
+
+function changeJuryCode(){
+  const code=document.getElementById('new-jury-code').value.trim();
+  if(!code){ alert('Veuillez saisir un nouveau code.'); return; }
+  const cfg=load(K.cfg)||defaultCfg();
+  cfg.juryCode=code;
+  save(K.cfg, cfg);
+  document.getElementById('new-jury-code').value='';
+  document.getElementById('current-code-display').textContent=code;
+  alert(`Code jury mis à jour : ${code}`);
+}
+
+function changeAdminPass(){
+  const pass=document.getElementById('new-admin-pass').value.trim();
+  if(!pass){ alert('Veuillez saisir un nouveau mot de passe.'); return; }
+  const cfg=load(K.cfg)||defaultCfg();
+  cfg.adminPass=pass;
+  save(K.cfg, cfg);
+  document.getElementById('new-admin-pass').value='';
+  alert('Mot de passe administrateur mis à jour.');
+}
+
+function exportCSV(){
+  const avgs=getAverages();
+  const thr=parseFloat(document.getElementById('threshold').value)||7;
+  const juryNames=load(K.juryNames)||[];
+  let csv='Rang,Projet,Porteur,Domaine,Région,Budget,Nb Notes,Moyenne /10,Présélectionné';
+  juryNames.forEach(n=>csv+=','+n);
+  csv+='\n';
+  avgs.forEach((p,i)=>{
+    const selected=p.avg!==null&&p.avg>=thr?'Oui':'Non';
+    csv+=`${i+1},"${p.name}","${p.porteur}","${p.tag||''}","${p.region||''}","${p.budget||''}",${p.count},${p.avg!==null?p.avg.toFixed(2):''},${selected}`;
+    const votes=load(K.votes)||{};
+    juryNames.forEach(n=>{ const v=votes[n]&&votes[n][p.id]; csv+=','+(v?v.score:''); });
+    csv+='\n';
+  });
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='resultats_iot_produits_locaux.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
